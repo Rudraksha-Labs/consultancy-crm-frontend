@@ -1222,7 +1222,7 @@ describe("logging in", () => {
     const response = await POST(incoming("/api/auth/login/", { method: "POST", body: "{}" }));
 
     const cookie = response.headers.getSetCookie()[0] ?? "";
-    expect(cookie).toMatch(/; Path=\/api; Max-Age=604800; HttpOnly; Secure; SameSite=Lax$/);
+    expect(cookie).toMatch(/; Path=\/api; Max-Age=259200; HttpOnly; Secure; SameSite=Lax$/);
     expect(cookie).not.toMatch(/domain/i);
   });
 

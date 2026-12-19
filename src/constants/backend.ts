@@ -244,8 +244,8 @@ export const PROXY_MESSAGES = {
 export const AUTH_COOKIE = {
   name: "crm_auth",
   path: "/api",
-  // As long as the refresh token lasts.
-  maxAgeSeconds: 7 * 24 * 60 * 60,
+  // As long as a login lasts: 3 days from logging in (owner, 2026-12-19).
+  maxAgeSeconds: 3 * 24 * 60 * 60,
   // Version prefix of the sealed value, so the format can change later.
   version: "v1.",
   // Far more than two tokens need; anything longer is refused before it is decrypted.

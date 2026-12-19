@@ -21,3 +21,7 @@ Replaces "Django session cookies, no JWTs" in ADR 0001 and the spec, and the "Au
 - Issues 02, 04 and 05 built session login; issue 45 replaces it (backend login/logout/refresh endpoints, the authentication class, the Next.js token cookie) and keeps every existing test passing in the new shape.
 - "Signed-in devices" (issue 38) is the person's outstanding refresh tokens.
 - Tenant isolation tests gain: a token from Consultancy A is refused on B even when B has a Staff member with the same id; a Platform Admin token is refused on a Consultancy host; a token without `tenant_schema` is refused.
+
+## Amendment (2026-12-19)
+
+A login lasts 3 days from the moment of logging in, not 7: a renewed refresh token keeps the end of the login it came from, and no access token outlasts it. The login cookie lasts 3 days too. The owner asked for it so that no device stays logged in for good.
