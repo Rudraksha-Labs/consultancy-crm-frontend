@@ -14,18 +14,18 @@
 #   DEPLOY_HOST_KEY      the server's host key, type and key only (ssh-ed25519 AAAA...), with no
 #                        address in it; no other server is trusted
 #   PRODUCT_DOMAIN       the organisation's secret, the one place the domain is kept; the server
-#                        is deploy.<PRODUCT_DOMAIN>
+#                        is crm-deploy.<PRODUCT_DOMAIN>
 #   DEPLOY_PORT          optional, 22 by default
 #   CF_ACCESS_CLIENT_ID, CF_ACCESS_CLIENT_SECRET   optional: reach the server through
 #                        Cloudflare Access with `cloudflared access ssh` (port 22 stays closed)
-# DEPLOY_HOST, when set, replaces deploy.<PRODUCT_DOMAIN>; only the local test uses it.
+# DEPLOY_HOST, when set, replaces crm-deploy.<PRODUCT_DOMAIN>; only the local test uses it.
 # The server's output goes to the log and the run's summary; no secret is ever printed. The step
 # fails when the server says the deploy failed or was rolled back.
 set -euo pipefail
 
 : "${DEPLOY_SSH_KEY:?the production environment needs DEPLOY_SSH_KEY}"
 : "${DEPLOY_HOST_KEY:?the production environment needs DEPLOY_HOST_KEY}"
-host="${DEPLOY_HOST:-deploy.${PRODUCT_DOMAIN:?the organisation needs the secret PRODUCT_DOMAIN}}"
+host="${DEPLOY_HOST:-crm-deploy.${PRODUCT_DOMAIN:?the environment needs the secret PRODUCT_DOMAIN}}"
 host_pattern='^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$'
 key_pattern='^[a-z0-9-]+ [A-Za-z0-9+/]+=*$'
 [[ "$host" =~ $host_pattern ]] || { echo "PRODUCT_DOMAIN must be a plain domain name." >&2; exit 2; }
