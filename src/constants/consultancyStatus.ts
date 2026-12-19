@@ -47,7 +47,8 @@ export const ALLOWED_STATUS_CHANGES: Record<ConsultancyStatus, readonly Consulta
   ],
   past_due: [ConsultancyStatus.Active, ConsultancyStatus.Suspended, ConsultancyStatus.Terminated],
   suspended: [ConsultancyStatus.Active, ConsultancyStatus.PastDue, ConsultancyStatus.Terminated],
-  terminated: [],
+  // Reactivate: back to Active with a new paid-until date; every address works again.
+  terminated: [ConsultancyStatus.Active],
 };
 
 /** A reason must be given to move into these. */
@@ -77,7 +78,9 @@ export const STATUS_TEXT = {
   evaluationEndsHint: "The last day of the evaluation.",
   typeToConfirm: (subdomain: string) => `Type ${subdomain} to confirm`,
   terminateWarning:
-    "Terminating is final. Every address of this office stops working at once and can't be switched back on. No data is deleted.",
+    "Every address of this office stops working at once. No data is deleted. Only Reactivate brings it back.",
+  reactivate: "Reactivate",
+  reactivateHint: "Every address of this office works again at once, with its data as it was.",
   readOnlyHint: "Staff can look things up and log in, but every change is refused.",
   saveStatus: "Save status",
   terminate: "Terminate",
