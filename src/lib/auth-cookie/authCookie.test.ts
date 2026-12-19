@@ -104,7 +104,7 @@ describe("the cookie headers", () => {
     const header = authCookieHeader("v1.abc", { secure: true });
 
     expect(header).toBe(
-      "crm_auth=v1.abc; Path=/api; Max-Age=604800; HttpOnly; Secure; SameSite=Lax",
+      "crm_auth=v1.abc; Path=/api; Max-Age=259200; HttpOnly; Secure; SameSite=Lax",
     );
     expect(header).not.toMatch(/domain/i);
   });
