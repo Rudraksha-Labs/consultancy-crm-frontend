@@ -27,8 +27,8 @@ type ConsultancyRowProps = {
 
 /**
  * One Consultancy in the Platform list: its Status and three actions, Configuration, Open office
- * and Change status (ticket 16: its Features are seen inside Configuration). A Terminated one is
- * final, so it keeps only its Status. One still being set up, or whose setup failed, shows that
+ * and Change status (ticket 16: its Features are seen inside Configuration). A Terminated one keeps
+ * only its Status and Reactivate. One still being set up, or whose setup failed, shows that
  * instead, with its actions switched off until it is ready (issue 60). On a phone the buttons
  * sit in a grid.
  */
@@ -54,7 +54,7 @@ export function ConsultancyRow(props: ConsultancyRowProps) {
           {!isReady && <span className="block">{SETUP_TEXT.notReadyHint}</span>}
         </span>
       }
-      right={!isTerminated && <RowActions {...props} />}
+      right={isTerminated ? <ReactivateButton {...props} /> : <RowActions {...props} />}
     />
   );
 }
@@ -101,6 +101,20 @@ function RowActions({
         {STATUS_TEXT.changeStatus}
       </Button>
     </span>
+  );
+}
+
+/** A Terminated office's one action: the Change status dialog, where only Active is offered. */
+function ReactivateButton({ consultancy, onChangeStatus }: ConsultancyRowProps) {
+  return (
+    <Button
+      variant="ghost"
+      onClick={() => {
+        onChangeStatus(consultancy);
+      }}
+    >
+      {STATUS_TEXT.reactivate}
+    </Button>
   );
 }
 
