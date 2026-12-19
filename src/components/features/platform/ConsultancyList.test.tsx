@@ -133,7 +133,7 @@ describe("ConsultancyList", () => {
     expect(buttonsOf("Acme Education")).toEqual(ROW_BUTTONS);
     expect(within(rowFor("Cedar Abroad")).getByText("Evaluation, ends 12 Nov 2099")).toBeVisible();
     expect(within(rowFor("Beta Overseas")).getByText("Terminated")).toBeInTheDocument();
-    expect(buttonsOf("Beta Overseas")).toEqual([]);
+    expect(buttonsOf("Beta Overseas")).toEqual(["Reactivate"]);
   });
 
   it("shows no Features on the row: they are inside Configuration (ticket 16)", async () => {
@@ -529,7 +529,8 @@ describe("ConsultancyList", () => {
         dialog().getByRole("combobox", { name: "New status" }),
         "terminated",
       );
-      expect(dialog().getByText(/Terminating is final/)).toBeInTheDocument();
+      expect(dialog().getByText(/stops working at once/)).toBeInTheDocument();
+      expect(dialog().getByText(/Only Reactivate brings it back/)).toBeInTheDocument();
       await userEvent.type(dialog().getByRole("textbox", { name: "Reason" }), "Left");
       await userEvent.type(dialog().getByRole("textbox", { name: "Type acme to confirm" }), "acm");
       await userEvent.click(dialog().getByRole("button", { name: "Terminate" }));
@@ -553,6 +554,33 @@ describe("ConsultancyList", () => {
       expect(
         within(rowFor("Acme Education")).queryByRole("button", { name: "Change status" }),
       ).not.toBeInTheDocument();
+      expect(buttonsOf("Acme Education")).toEqual(["Reactivate"]);
+    });
+
+    it("reactivates a Terminated office with a new paid-until date", async () => {
+      const fetchFn = answerWith({
+        list: jsonResponse([BETA]),
+        status: jsonResponse({ ...BETA, status: "active", paid_until: "2099-12-31" }),
+      });
+      renderList();
+      await userEvent.click(await screen.findByRole("button", { name: "Reactivate" }));
+
+      expect(optionsOf()).toEqual(["Active"]);
+      expect(dialog().getByText(/works again at once/)).toBeInTheDocument();
+      expect(dialog().queryByRole("textbox", { name: /to confirm/ })).not.toBeInTheDocument();
+      await userEvent.type(dialog().getByLabelText("Paid until"), "2099-12-31");
+      await userEvent.type(dialog().getByRole("textbox", { name: /^Reason/ }), "Came back");
+      await userEvent.click(dialog().getByRole("button", { name: "Reactivate" }));
+
+      expect(fetchFn).toHaveBeenCalledWith(
+        `/api/platform/consultancies/${uid(4)}/status/`,
+        expect.objectContaining({
+          body: JSON.stringify({ status: "active", reason: "Came back", paid_until: "2099-12-31" }),
+        }),
+      );
+      expect(await screen.findByText("Status saved for Beta Overseas")).toBeInTheDocument();
+      expect(within(rowFor("Beta Overseas")).getByText(/Active/)).toBeInTheDocument();
+      expect(buttonsOf("Beta Overseas")).toEqual(ROW_BUTTONS);
     });
 
     it("keeps a reason shaped like code as text", async () => {
@@ -658,14 +686,21 @@ describe("Configuration: Admins (issue 64, ticket 16)", () => {
   });
 
   it("shows why the office can't take an Admin in a banner", async () => {
-    onList(on("POST", ADMINS_PATH, { detail: "A Terminated Consultancy can't be changed." }, 400));
+    onList(
+      on(
+        "POST",
+        ADMINS_PATH,
+        { detail: "A Terminated Consultancy can only be reactivated to Active." },
+        400,
+      ),
+    );
     renderList();
     await openConfiguration("Acme Education", "Admins");
 
     await fillAndSend();
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "A Terminated Consultancy can't be changed.",
+      "A Terminated Consultancy can only be reactivated to Active.",
     );
   });
 

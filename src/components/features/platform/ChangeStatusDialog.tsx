@@ -35,7 +35,8 @@ type ChangeStatusDialogProps = {
 /**
  * Change a Consultancy's Status (issue 42): only the moves the rules allow are offered, with the
  * date Active and an extended evaluation need, and a reason where one is required. Terminating
- * is final, so the subdomain must be typed to confirm it.
+ * switches every address off, so the subdomain must be typed to confirm it. From Terminated, only
+ * Active is offered: Reactivate.
  */
 export function ChangeStatusDialog({ consultancy, onClose, onSaved }: ChangeStatusDialogProps) {
   const choices = ALLOWED_STATUS_CHANGES[consultancy.status];
@@ -43,6 +44,7 @@ export function ChangeStatusDialog({ consultancy, onClose, onSaved }: ChangeStat
   const [confirmError, setConfirmError] = useState<string | null>(null);
   const { isSaving, fieldErrors, error, save } = useChangeStatus(consultancy, onSaved);
   const isTerminating = choice === ConsultancyStatus.Terminated;
+  const isReactivating = consultancy.status === ConsultancyStatus.Terminated;
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -58,7 +60,14 @@ export function ChangeStatusDialog({ consultancy, onClose, onSaved }: ChangeStat
         isOpen
         title={STATUS_TEXT.changeStatusFor(consultancy.name)}
         onClose={onClose}
-        footer={<Footer isTerminating={isTerminating} isSaving={isSaving} onClose={onClose} />}
+        footer={
+          <Footer
+            isTerminating={isTerminating}
+            isReactivating={isReactivating}
+            isSaving={isSaving}
+            onClose={onClose}
+          />
+        }
       >
         <form id={FORM_ID} onSubmit={handleSubmit} className="grid gap-5" noValidate>
           <p className="text-ink-2 flex flex-wrap items-center gap-2">
@@ -77,6 +86,7 @@ export function ChangeStatusDialog({ consultancy, onClose, onSaved }: ChangeStat
             options={choices.map((value) => ({ value, label: choiceLabel(value) }))}
             errors={fieldErrors.status}
           />
+          {isReactivating && <Banner tone="info">{STATUS_TEXT.reactivateHint}</Banner>}
           <ChoiceDetails choice={choice} fieldErrors={fieldErrors} />
           {isTerminating && (
             <TerminateConfirmation subdomain={consultancy.subdomain} error={confirmError} />
@@ -87,10 +97,15 @@ export function ChangeStatusDialog({ consultancy, onClose, onSaved }: ChangeStat
   );
 }
 
-type FooterProps = { isTerminating: boolean; isSaving: boolean; onClose: () => void };
+type FooterProps = {
+  isTerminating: boolean;
+  isReactivating: boolean;
+  isSaving: boolean;
+  onClose: () => void;
+};
 
-/** Cancel, and Save (or, in red, Terminate) submitting the dialog's form. */
-function Footer({ isTerminating, isSaving, onClose }: FooterProps) {
+/** Cancel, and Save (or, in red, Terminate; or Reactivate) submitting the dialog's form. */
+function Footer({ isTerminating, isReactivating, isSaving, onClose }: FooterProps) {
   return (
     <>
       <SubmitKeysHint action="save" />
@@ -102,7 +117,7 @@ function Footer({ isTerminating, isSaving, onClose }: FooterProps) {
         isLoading={isSaving}
         loadingLabel={LABELS.saving}
       >
-        {isTerminating ? STATUS_TEXT.terminate : STATUS_TEXT.saveStatus}
+        {submitLabel(isTerminating, isReactivating)}
       </Button>
     </>
   );
@@ -163,7 +178,7 @@ function StatusDateField({ choice, fieldErrors }: ChoiceDetailsProps) {
   return null;
 }
 
-/** Terminating is final: say so, and have the subdomain typed to confirm. */
+/** Terminating switches every address off: say so, and have the subdomain typed to confirm. */
 function TerminateConfirmation({ subdomain, error }: { subdomain: string; error: string | null }) {
   return (
     <>
@@ -178,6 +193,11 @@ function TerminateConfirmation({ subdomain, error }: { subdomain: string; error:
       />
     </>
   );
+}
+
+function submitLabel(isTerminating: boolean, isReactivating: boolean): string {
+  if (isTerminating) return STATUS_TEXT.terminate;
+  return isReactivating ? STATUS_TEXT.reactivate : STATUS_TEXT.saveStatus;
 }
 
 function choiceLabel(value: ConsultancyStatus): string {
